@@ -3,17 +3,14 @@
 ## La grammatica del prompt fotografico nel 2026
 
 Questa guida raccoglie i principi per costruire prompt fotorealistici con i generatori
-attuali — **ChatGPT Images 2.0**, **Nano Banana 2 / Pro**, **Midjourney v8** — evitando
+attuali — **ChatGPT Images 2.6**, **Nano Banana 2 / Pro**, **Midjourney v8** — evitando
 l'estetica "plastica" e le abitudini ereditate dai modelli di due anni fa.
 
 ---
 
 ## 1. Tre cose che sono cambiate
 
-**Il negative prompt non esiste più (tranne su Midjourney).** ChatGPT e Gemini non lo
-supportano. Scrivere `3d render, plastic skin, cartoon` nel testo non esclude nulla:
-rischia anzi di evocare proprio quelle cose. La sostituzione è meccanica — **si riscrive
-tutto in positivo**:
+**Vincoli ed esclusioni.** Descrivi l’effetto fotografico che cerchi. Per ChatGPT Images 2.6 conserva anche le esclusioni che delimitano la richiesta, per esempio «nessun altro testo». Per un ritocco indica cosa cambiare e cosa conservare.
 
 | ❌ Vecchio negative | ✅ Descrizione positiva |
 |---|---|
@@ -27,8 +24,7 @@ tutto in positivo**:
 parole o dal menu; su Gemini è un parametro dell'API (`aspect_ratio`), non testo. Un
 `--ar 16:9` incollato in ChatGPT viene letto come testo e basta.
 
-**La tag soup ha perso.** I modelli 2026 ragionano prima di disegnare e premiano la prosa
-descrittiva. Non una lista di sostantivi separati da virgole, ma una scena raccontata:
+**Scrivi per rendere leggibile la scena.** Nel costruttore usiamo la prosa per legare soggetto, gesto e composizione. Per una richiesta complessa puoi raggruppare scena, dettagli e vincoli.
 
 > ❌ `pescatore, porto, nebbia, 35mm, tri-x, bianco e nero, alto contrasto`
 >
@@ -50,8 +46,7 @@ L'ordine cambia poco; cambia la forma in cui lo si scrive.
 6. **Firma visiva** — ciò che rende riconoscibile uno stile, descritto in positivo
 
 Su **Nano Banana 2** conviene comprimere: il modello perde vincoli quando il prompt si
-allunga troppo. Su **Nano Banana Pro** e **ChatGPT** si può stratificare: ragionano prima
-di generare e tengono tutti i vincoli insieme.
+allunga troppo. Su **Nano Banana Pro** si può stratificare. Con **ChatGPT Images 2.6** esplicita le priorità e verifica il risultato, soprattutto quando chiedi più dettagli insieme.
 
 ---
 
@@ -76,7 +71,7 @@ lasciano niente da regolare. La versione estesa è più lunga da scrivere, ma co
 Se il risultato non convince, qui sai esattamente quale frase togliere.
 
 **E se il maestro ti serve solo come punto di partenza?** Correggilo esplicitamente, invece
-di riscriverlo. I modelli 2026 gestiscono bene le istruzioni successive: l'ultima vince.
+di riscriverlo. Se due indicazioni sono in conflitto, specifica quale aspetto vuoi cambiare e quali vuoi conservare.
 
 > *[descrizione completa dello stile] **Rispetto a questa base, correggi così:** contrasto
 > più morbido e gamma compressa verso i grigi medi; grana grossa e marcata.*
@@ -93,8 +88,7 @@ trascinando i vertici.
 
 - **Nano Banana** accetta fino a **14 immagini di riferimento**: 10 oggetti, 4 personaggi,
   3 riferimenti di stile.
-- **ChatGPT Images 2.0** mantiene la coerenza di personaggi e oggetti su un batch di fino
-  a 8 immagini.
+- **ChatGPT Images 2.6** usa le immagini allegate come riferimenti. Numerale e assegna a ciascuna uno scopo. Durante un ritocco chiedi di conservare identità, inquadratura o luce secondo il caso.
 - **Midjourney v8** usa `--sref` (stile) e `--oref` (soggetto / omni reference).
 
 ⚠️ **ChatGPT e Gemini non scaricano immagini da un URL incollato nel prompt** — l'immagine
@@ -106,16 +100,15 @@ tutte allo stesso modo. Una riga in testa al prompt cambia il risultato:
 > *In allegato: un riferimento di stile, due riferimenti di personaggio e un riferimento
 > di oggetto. Usa queste immagini come indicato, conservando ciò che mostrano.*
 
-L'Atelier la scrive da solo in base a come hai etichettato le immagini nel cassetto.
+Per ChatGPT l’Atelier scrive «Allegato 1: stile visivo. Allegato 2: composizione e prospettiva». Allega i file alla chat nello stesso ordine del cassetto.
 
 ---
 
 ## 5. Il testo dentro l'immagine, finalmente
 
-GPT Image 2 dichiara circa il 99% di accuratezza sul testo; Nano Banana Pro è il primo
-modello Google su cui *"scrivi SALDI in bianco grassetto sul prodotto"* produce
-sistematicamente testo leggibile invece di scarabocchi decorativi. Insegne, targhe,
-titoli e menù si possono chiedere e ottenere: non serve più aggirare il problema.
+Per ChatGPT Images 2.6 racchiudi la dicitura tra virgolette e indica dove deve apparire. Per esempio: *Sul davanzale, un cartellino con la scritta «RETI 04». Nessun altro testo.* Controlla lettere, numeri e posizione nell’immagine ottenuta.
+
+[Guida OpenAI al prompting per Images 2.6](https://developers.openai.com/api/docs/guides/image-prompting?model=gpt-image-2.6)
 
 ---
 

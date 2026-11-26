@@ -296,7 +296,7 @@
             </p>
             <div class="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 rounded-full border border-gray-200 dark:border-gray-700 shadow-sm">
                 <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-                <span class="text-xs font-medium text-gray-600 dark:text-gray-300">Aggiornato 2026 &middot; ChatGPT Images 2.0 &middot; Nano Banana &middot; Midjourney v8</span>
+                <span class="text-xs font-medium text-gray-600 dark:text-gray-300">Aggiornato 2026 &middot; ChatGPT Images 2.6 &middot; Nano Banana &middot; Midjourney v8</span>
             </div>
         </div>
     </header>
@@ -430,7 +430,7 @@
                     <div class="bg-gray-900/50 p-5 rounded-2xl border border-gray-800">
                         <label class="fld mb-3">Motore di destinazione</label>
                         <div class="grid grid-cols-2 gap-2">
-                            <button onclick="setEngine('chatgpt')" id="btn-eng-chatgpt" class="engine-btn py-2.5 border border-gray-700 rounded-lg text-[11px] hover:bg-gray-800 transition-colors">ChatGPT&nbsp;2.0</button>
+                            <button onclick="setEngine('chatgpt')" id="btn-eng-chatgpt" class="engine-btn py-2.5 border border-gray-700 rounded-lg text-[11px] hover:bg-gray-800 transition-colors">ChatGPT&nbsp;Images 2.6</button>
                             <button onclick="setEngine('nb2')" id="btn-eng-nb2" class="engine-btn py-2.5 border border-gray-700 rounded-lg text-[11px] hover:bg-gray-800 transition-colors">Nano&nbsp;Banana&nbsp;2</button>
                             <button onclick="setEngine('nbpro')" id="btn-eng-nbpro" class="engine-btn py-2.5 border border-gray-700 rounded-lg text-[11px] hover:bg-gray-800 transition-colors">Nano&nbsp;Banana&nbsp;Pro</button>
                             <button onclick="setEngine('mj')" id="btn-eng-mj" class="engine-btn py-2.5 border border-gray-700 rounded-lg text-[11px] hover:bg-gray-800 transition-colors">Midjourney&nbsp;v8</button>
@@ -966,17 +966,17 @@
            ============================================================ */
         const engines = {
             chatgpt: {
-                label: 'ChatGPT Images 2.0',
-                title: 'Prompt per ChatGPT Images 2.0',
+                label: 'ChatGPT Images 2.6',
+                title: 'Prompt per ChatGPT Images 2.6',
                 style: 'prose',
                 flags: false,
                 ratios: ['1:1','3:2','2:3','4:5','16:9','9:16','3:1','1:3'],
                 refKind: 'files',
                 refLimits: { style: null, character: null, object: null, composition: null },
-                refNote: "Allega questi file nella chat di ChatGPT. Non incollare URL: non li scarica. Con la modalità Thinking mantiene personaggi e oggetti coerenti sull'intero gruppo di immagini generate.",
-                note: "Ragionamento nativo, testo leggibile, fino a 8 immagini coerenti, 2K. Nessun flag: il formato si chiede a parole o dal menu.",
+                refNote: "Allega le immagini nella chat nello stesso ordine del cassetto. Il prompt indica il ruolo di ciascun allegato.",
+                note: "Descrivi la scena, la composizione e la luce. Per una revisione indica cosa cambiare e quali dettagli conservare.",
                 arNote: "Su ChatGPT il formato va chiesto a parole. Il rapporto scelto viene scritto in coda al prompt come istruzione, non come flag.",
-                hint: "Incolla in ChatGPT. Per i risultati migliori attiva la modalità «Thinking» (Plus/Pro/Business): pianifica il layout e verifica il risultato."
+                hint: "Per rifinire la fotografia, riparti dall’immagine ottenuta. Chiedi una modifica alla volta e specifica cosa conservare. Controlla scritte, mani e dettagli importanti."
             },
             nb2: {
                 label: 'Nano Banana 2',
@@ -2169,6 +2169,12 @@
            tutte allo stesso modo. */
         function buildRefSentence(it, engineId) {
             if (engines[engineId].refKind !== 'files' || !refImages.length) return '';
+            if (engineId === 'chatgpt') {
+                const roles = it
+                    ? {style:'stile visivo', character:'identità del personaggio', object:'aspetto dell’oggetto', composition:'composizione e prospettiva'}
+                    : {style:'visual style', character:'character identity', object:'object appearance', composition:'composition and perspective'};
+                return refImages.map((ref, i) => (it ? 'Allegato ' : 'Attachment ') + (i + 1) + ': ' + roles[ref.role] + '.').join(' ');
+            }
             const c = refCounts();
             const words = {
                 style:       [n => n === 1 ? 'un riferimento di stile'       : n + ' riferimenti di stile',
@@ -2361,6 +2367,10 @@
                         : 'The text "' + overlay + '" appears in the image, clearly rendered and legible.');
                 }
 
+                if (engineId === 'chatgpt' && overlay) {
+                    S.push(it ? 'Conserva esattamente la scritta richiesta, senza aggiungere altre scritte.' : 'Preserve the exact wording and add no other text.');
+                }
+
                 // La riga anti-plastica: estesa dove c'è spazio, essenziale dove no.
                 S.push(compact
                     ? (it ? 'Fotografia vera, con grana e imperfezioni.'
@@ -2459,7 +2469,14 @@
                 const lang = val('select-lang') === 'it' ? 'italiano' : 'inglese';
                 let sys;
 
-                if (eng.style === 'keywords') {
+                if (selectedEngine === 'chatgpt') {
+                    sys = 'Prepara un prompt per ChatGPT Images 2.6 in ' + lang + '. ' +
+                        'Descrivi una fotografia concreta. Conserva soggetto, azione, composizione, formato, luce, ottica, pellicola e firma visiva specificati. ' +
+                        'Usa i parametri fotografici come indicazioni di resa. Non inventare elementi o dati di ripresa. ' +
+                        'Conserva numero, ordine e ruolo degli allegati e riproduci ogni scritta richiesta alla lettera, anche se in un’altra lingua. ' +
+                        'Mantieni le esclusioni esplicite. Per una modifica circoscritta indica cosa cambia e quali elementi devono restare uguali. ' +
+                        'Rispetta le correzioni dell’utente rispetto alla firma di partenza. Restituisci solo il prompt, senza flag Midjourney.';
+                } else if (eng.style === 'keywords') {
                     sys = "Sei un prompt engineer per Midjourney v8. Riscrivi il prompt come sequenza densa di clausole separate da virgole, " +
                           "in " + lang + ", dal generale al particolare. Mantieni ogni dettaglio tecnico esistente (ottica, apertura, luce, pellicola). " +
                           "Non usare frasi complete. Non aggiungere flag (--ar, --no, ecc.). Restituisci SOLO il prompt.";

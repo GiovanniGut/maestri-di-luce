@@ -18,7 +18,7 @@ forma che il motore di destinazione capisce davvero. Tre grammatiche diverse —
 
 | Motore | Cosa riceve | Note |
 |---|---|---|
-| **ChatGPT Images 2.0** (`gpt-image-2`) | prosa descrittiva, formato a parole | reasoning nativo, fino a 8 immagini coerenti, 2K |
+| **ChatGPT Images 2.6** | scena fotografica, composizione, rapporto d’aspetto e vincoli in linguaggio naturale | allegati numerati per ruolo, testo letterale e ritocchi mirati |
 | **Nano Banana 2** (`gemini-3.1-flash-image`) | prosa **condensata** | veloce ed economico; perde vincoli sui prompt lunghi |
 | **Nano Banana Pro** (`gemini-3-pro-image`) | prosa lunga e stratificata | qualità studio, 4K, grounding su Search |
 | **Midjourney v8** | keyword dense + flag | l'unico che usa ancora `--ar`, `--no`, `--sref`, `--oref` |
@@ -83,7 +83,7 @@ Trascini le foto nel riquadro e assegni a ciascuna un ruolo — **stile**, **per
 **oggetto** o **composizione**. I contatori mostrano quanto manca al limite del motore
 scelto: Nano Banana accetta 3 riferimenti di stile, 4 personaggi e 10 oggetti, per un
 massimo di 14 immagini, e l'app avvisa in rosso quando lo superi. Il prompt si aggiorna da
-solo — *"In allegato: un riferimento di stile e due di personaggio…"* — perché al modello
+solo — *"In allegato: un riferimento di stile e due di personaggio…"* — con ChatGPT il testo identifica invece ogni allegato per numero e ruolo, perché al modello
 va detto quante immagini riceve e con che ruolo.
 
 **Le immagini non vengono spedite a nessuno.** Restano nel tuo browser come miniature
@@ -93,13 +93,9 @@ ChatGPT o Gemini. Sopravvivono alla chiusura della pagina.
 Midjourney fa eccezione: è l'unico che lavora con i link, quindi in quella modalità al
 posto del riquadro compaiono i campi URL, che finiscono nel prompt come `--sref` e `--oref`.
 
-## Niente negative prompt
+## Vincoli fotografici
 
-ChatGPT e Gemini non supportano i negative prompt, e scrivere *"no plastic skin"* nel
-testo rischia di evocare proprio ciò che vuoi escludere. Per questo ogni maestro ha una
-**firma visiva in positivo**: non *"niente pelle di plastica"* ma *"pelle con pori
-visibili, lentiggini e linee sottili"*. Le negazioni restano disponibili solo in modalità
-Midjourney, dove `--no` funziona davvero.
+Le firme descrivono luce, materia e composizione. Il profilo ChatGPT Images 2.6 conserva le esclusioni richieste, come «nessun altro testo», e distingue il ritocco dagli elementi da preservare. Il flag `--no` resta specifico di Midjourney.
 
 ## Chiave API (opzionale)
 
