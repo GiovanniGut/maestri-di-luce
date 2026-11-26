@@ -292,7 +292,7 @@
         <div class="max-w-4xl mx-auto px-4 text-center">
             <h1 class="text-5xl md:text-7xl font-bold text-gray-900 dark:text-white mb-6 leading-tight serif tracking-tight">Maestri di Luce</h1>
             <p class="text-lg md:text-xl text-gray-500 dark:text-gray-400 font-light mb-8 max-w-2xl mx-auto">
-                Strumenti di emulazione fotografica ad alta fedeltà per il ragionamento visivo.
+                Scegli un maestro, descrivi una scena e copia il prompt nel generatore di immagini che preferisci.
             </p>
             <div class="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 rounded-full border border-gray-200 dark:border-gray-700 shadow-sm">
                 <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
@@ -338,9 +338,14 @@
                                     <p id="master-desc" class="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
                                         Scegli un fotografo dalla lista per caricare il suo profilo tecnico.
                                     </p>
+                                    <a id="master-source" target="_blank" rel="noopener noreferrer" class="inline-block mt-3 text-xs underline text-blue-700 dark:text-blue-300"></a>
                                 </div>
                             </div>
-                            <div class="chart-container mt-auto">
+                            <div class="mt-auto">
+                                <h3 class="fld fld-t">Profilo interpretativo dell’Atelier</h3>
+                                <p class="note-t mt-1">I cinque valori sono scelte didattiche dell’Atelier. Trascina un vertice per variare la resa del prompt.</p>
+                            </div>
+                            <div class="chart-container">
                                 <canvas id="styleRadarChart"></canvas>
                             </div>
                             <div class="flex justify-between items-center gap-3 mt-2 min-h-[28px]">
@@ -355,6 +360,13 @@
 
                         <!-- Technical Specs Panel -->
                         <div class="bg-gray-50 dark:bg-gray-800/30 rounded-2xl p-8 border border-gray-100 dark:border-gray-700 flex flex-col justify-center space-y-8 transition-colors">
+                            <figure id="master-preview" hidden>
+                                <img id="master-preview-image" width="768" height="960" class="w-full max-h-80 object-contain rounded-lg" alt="">
+                                <figcaption class="mt-3 text-sm text-gray-700 dark:text-gray-200">
+                                    <strong class="block mb-1">Esempio generato con il profilo dell’Atelier</strong>
+                                    <span id="master-preview-note"></span>
+                                </figcaption>
+                            </figure>
                             <div class="space-y-5">
                                 <div class="flex justify-between items-center border-b border-gray-200 dark:border-gray-700/50 pb-3">
                                     <span class="fld fld-t">Camera System</span>
@@ -377,7 +389,7 @@
                             <!-- Pannello neutro: il senso lo portano le parole
                                  "(in positivo)", non una tinta verde. -->
                             <div class="bg-white dark:bg-gray-900/40 p-4 rounded-xl border border-gray-200 dark:border-gray-700">
-                                <p class="fld fld-t mb-2">Firma visiva (in positivo)</p>
+                                <p class="fld fld-t mb-2">Come l’Atelier traduce questa scelta nel prompt</p>
                                 <p id="spec-signature" class="text-xs text-gray-700 dark:text-gray-300 break-words leading-relaxed">
                                     -
                                 </p>
@@ -492,7 +504,7 @@
                         <div class="space-y-5">
                             <div class="relative">
                                 <div class="flex justify-between mb-1.5">
-                                    <label class="fld">Soggetto</label>
+                                    <label class="fld" for="input-subject">Soggetto</label>
                                     <button onclick="generateIdea()" class="text-[10px] text-blue-400 hover:text-white flex items-center gap-1 transition-colors -mt-1 -mr-1 px-2 py-1.5 rounded-md active:bg-white/10">
                                         <span id="idea-icon">&#10024;</span> Ispirami
                                     </button>
@@ -501,9 +513,12 @@
                             </div>
 
                             <div>
-                                <label class="fld mb-1.5">Azione / Contesto</label>
+                                <label class="fld mb-1.5" for="input-action">Azione / Contesto</label>
                                 <input type="text" id="input-action" class="w-full bg-gray-800 border border-gray-700 rounded-xl p-3.5 text-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none placeholder-gray-600 transition-all text-sm" placeholder="Es. Al porto, nebbia...">
                             </div>
+
+                            <p class="note">Puoi partire dall’esempio. Appena modifichi il soggetto o l’azione, l’Atelier conserva entrambi quando cambi maestro e applica il nuovo assetto fotografico. Il pulsante qui sotto sostituisce entrambi i campi e riattiva gli esempi automatici.</p>
+                            <button type="button" onclick="restoreMasterScene()" class="text-xs text-blue-300 hover:text-white underline underline-offset-2">Usa la scena di esempio del maestro</button>
 
                             <!-- IMMAGINI DI RIFERIMENTO -->
                             <div class="bg-gray-900/50 p-5 rounded-2xl border border-gray-800">
@@ -586,7 +601,8 @@
                                     </optgroup>
                                     <optgroup label="Epico / Cinema">
                                         <option value="Wide angle lens 24mm">24mm (Epico)</option>
-                                        <option value="Large format camera, f/64">Grande Formato (View)</option>
+                                        <option value="Large format camera">Grande formato</option>
+                                        <option value="Large format camera, f/64">Grande formato (f/64)</option>
                                         <option value="Graflex Super D large format">Graflex Super D</option>
                                     </optgroup>
                                 </select>
@@ -685,11 +701,12 @@
                                 </button>
                             </div>
 
+                            <p id="output-edit-note" class="note-t px-4 py-2">Puoi ritoccare il prompt qui. Copia la tua versione prima di cambiare un parametro: il costruttore riscrive il testo.</p>
                             <!-- Text Area -->
                             <!-- max-h: senza tetto la textarea si stira all'altezza
                                  della colonna dei controlli, lasciando centinaia di
                                  pixel vuoti sotto il testo. -->
-                            <textarea id="prompt-output" spellcheck="false" class="w-full flex-grow min-h-[280px] max-h-[min(460px,46vh)] p-6 text-gray-800 dark:text-gray-200 bg-white dark:bg-darkcard font-mono text-sm leading-relaxed resize-y outline-none transition-colors rounded-b-2xl"></textarea>
+                            <textarea aria-label="Prompt generato" aria-describedby="output-edit-note" id="prompt-output" spellcheck="false" class="w-full flex-grow min-h-[280px] max-h-[min(460px,46vh)] p-6 text-gray-800 dark:text-gray-200 bg-white dark:bg-darkcard font-mono text-sm leading-relaxed resize-y outline-none transition-colors rounded-b-2xl"></textarea>
 
                             <!-- Footer -->
                             <div class="bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-700 p-4">
@@ -738,6 +755,7 @@
         let savedModel = localStorage.getItem('atelier_model_' + provider) || '';
         let currentChart = null;
         let selectedMaster = null;
+        let sceneEdited = false;
         let selectedAR = "3:2";
         let selectedTone = "default";
         let selectedEngine = localStorage.getItem('atelier_engine') || 'chatgpt';
@@ -818,6 +836,7 @@
             if (!styleOverride || !selectedMaster) return [];
             const out = [];
             styleOverride.forEach((v, i) => {
+                if (i === 1 && selectedTone === 'bw') return;
                 const delta = v - selectedMaster.stats[i];
                 if (Math.abs(delta) < DEV_SOFT) return;
                 const band = Math.abs(delta) >= DEV_HARD ? 1 : 0;
@@ -1009,240 +1028,334 @@
         const photographers = [
             {
                 id: 'adams', name: 'Ansel Adams', living: false,
+                sourceLabel: "Moonrise, Hernandez · MoMA",
+                sourceUrl: "https://www.moma.org/collection/works/53904/",
+                previewNote: "Il filo chiaro si distingue sul pantalone scuro. Seguilo dalle mani fino al ginocchio e osserva quanta trama rimane visibile in entrambe le superfici.",
                 gradient: 'linear-gradient(to bottom right, #000000, #434343)',
-                desc: '<b>Il Sistema Zonale.</b> Il maestro assoluto del paesaggio. La sua tecnica garantisce una gamma tonale perfetta, dal nero più profondo al bianco puro, con dettaglio ovunque.',
+                desc: 'Adams decide già allo scatto come vuole che appaia la stampa. In <i>Moonrise, Hernandez</i> torna sullo stesso negativo e rende il cielo via via più scuro: la luna e le croci illuminate acquistano così più peso nell’immagine. Anche il tono di ciò che circonda il soggetto determina dove cade lo sguardo.',
                 stats: [95, 0, 20, 90, 10],
                 valCam: 'Large format camera, f/64',
-                valLight: 'Dramatic sunlight breaking through heavy clouds',
-                valFilm: 'High contrast black and white, Red Filter style',
+                valLight: 'Natural dramatic light, deep shadows (chiaroscuro)',
+                valFilm: 'High contrast black and white',
                 valFocus: 'f/64 (Tutto a Fuoco)',
-                signature: 'monochrome silver-gelatin print with the full zone scale intact, from deep textured blacks to clean detailed whites; every plane sharp from foreground rock to distant ridge; skies darkened by a red filter so the clouds separate as sculpted volumes',
-                negMJ: 'color, colorized, tinted, blur, shallow depth of field, digital hdr',
+                signature: 'Guide the eye toward the subject or gesture described. Make it stand out through the difference in brightness between it and its surroundings. Preserve subtle tonal gradations where they reveal texture and soften contrasts that draw attention away',
+                signatureIT: 'Guida lo sguardo verso il soggetto o il gesto descritto. Fallo emergere attraverso la differenza di luminosità rispetto a ciò che gli sta accanto. Conserva le gradazioni più fini dove rivelano la materia e attenua i contrasti che distolgono l’attenzione',
+                negMJ: 'clipped highlights, crushed shadows, digital hdr',
                 defaultSubject: 'Picco di montagna granitico tra le nuvole',
                 defaultAction: 'Immobile nella maestosità della natura',
                 recAR: '4:5'
             },
             {
                 id: 'anderson', name: 'Wes Anderson', living: true,
+                sourceLabel: "Wes Anderson: The Archives · Design Museum",
+                sourceUrl: "https://designmuseum.org/exhibitions/wes-anderson-the-archives",
+                previewNote: "Il montante centrale della finestra cade sopra il berretto. I due cesti bilanciano la figura; la rete che scivola verso destra rompe la simmetria.",
                 gradient: 'linear-gradient(to bottom right, #fca5a5, #93c5fd)',
-                desc: '<b>Simmetria Pastello.</b> Composizioni compulsive e colori da favola. Inquadrature perfettamente frontali (planimetriche), estetica da casa delle bambole e palette cromatica definita.',
+                desc: "Il riferimento è il cinema di Wes Anderson. In The Grand Budapest Hotel, scenografia e disposizione degli elementi partecipano alla narrazione. Per una fotografia si può riprendere la stessa cura nel distribuire forme, intervalli e pesi dentro un singolo fotogramma.",
                 stats: [40, 80, 0, 10, 100],
                 valCam: 'Wide angle lens 24mm',
                 valLight: 'Flat, even lighting (high key)',
                 valFilm: 'Kodachrome 64 film',
                 valFocus: 'f/11 (Nitido)',
-                signature: 'rigorously frontal, planimetric composition with the subject dead-centre and the horizon perfectly level; flat even light with no modelling shadows; a restricted pastel palette of dusty pink, butter yellow and powder blue; every prop deliberately placed, like a doll\'s-house interior',
-                negMJ: 'asymmetry, dutch angle, dark shadows, gritty, black and white',
+                signature: "Build the frame around a clear axis. Arrange the existing elements on either side at measured intervals. Let a gesture or shape interrupt the rhythm just enough to catch the eye",
+                signatureIT: "Costruisci il fotogramma attorno a un asse leggibile. Disponi ai suoi lati gli elementi già presenti con intervalli misurati. Lascia che un gesto o una forma interrompa quel ritmo quanto basta per attirare lo sguardo",
+                shortSignature: "Arrange the elements around an axis and use a break in the rhythm to give the subject prominence",
+                shortSignatureIT: "Organizza gli elementi attorno a un asse e usa una variazione nel ritmo per dare rilievo al soggetto",
+                negMJ: "",
                 defaultSubject: 'Concierge alla reception di un Grand Hotel',
                 defaultAction: 'Perfettamente immobile e simmetrico',
                 recAR: '16:9'
             },
             {
                 id: 'bresson', name: 'Henri Cartier-Bresson', living: false,
+                sourceLabel: "Henri Cartier-Bresson: The Early Work · MoMA (PDF)",
+                sourceUrl: "https://assets.moma.org/documents/moma_catalogue_2165_300296079.pdf",
+                previewNote: "Guarda il filo teso fra le dita: il piccolo intervallo fra le mani rende leggibile l’istante prima che il nodo si chiuda.",
                 gradient: 'linear-gradient(to bottom right, #333333, #e5e5e5)',
-                desc: '<b>Il Momento Decisivo.</b> Il padre del reportage. Cerca la geometria spontanea nel caos della vita quotidiana. Uso esclusivo del 50mm, nessuna messa in scena.',
+                desc: "Dietro la Gare Saint-Lazare, Cartier-Bresson coglie un salto nell’istante prima che il piede tocchi l’acqua. Il rapporto fra piede, riflesso e superficie dipende insieme dal punto di vista e dal momento dello scatto.",
                 stats: [70, 0, 70, 95, 0],
                 valCam: 'Leica M3 with 50mm lens',
                 valLight: 'Soft, diffused natural light',
                 valFilm: 'Tri-X 400 B&W film',
                 valFocus: 'f/8 (Bilanciato)',
-                signature: 'black-and-white 35mm reportage caught unposed at the instant the geometry resolves; natural available light only; visible Tri-X grain; the subject unaware of the camera, the background lines falling into unplanned order',
-                negMJ: 'color, studio lighting, posed, artificial, telephoto compression',
+                signature: "Find an alignment between the subject and lines already in the scene. When something moves, choose the instant its gesture echoes the geometry behind it. In a still scene, find that relationship by changing the viewpoint",
+                signatureIT: "Cerca un allineamento fra il soggetto e le linee già presenti nella scena. Se qualcosa si muove, scegli l’istante in cui il gesto e la geometria dello sfondo si rispondono. In una scena ferma, trova quella relazione spostando il punto di osservazione",
+                shortSignature: "Align the subject’s outline with a rhythm in the background through timing or viewpoint",
+                shortSignatureIT: "Fai coincidere il contorno del soggetto con un ritmo dello sfondo, scegliendo il punto di vista o l’istante",
+                negMJ: "",
                 defaultSubject: 'Un uomo che salta una pozzanghera',
                 defaultAction: 'Colto a mezz\'aria, riflesso nell\'acqua',
                 recAR: '3:2'
             },
             {
                 id: 'crewdson', name: 'Gregory Crewdson', living: true,
+                sourceLabel: "Beneath the Roses · Gagosian",
+                sourceUrl: "https://gagosian.com/exhibitions/2005/gregory-crewdson-beneath-the-roses/",
+                previewNote: "Il blu della finestra avvolge il pescatore. A sinistra la lampada apre una seconda zona di luce sul banco vuoto: lo sguardo passa dal lavoro in corso a quello spazio in attesa.",
                 gradient: 'linear-gradient(to bottom right, #1e3a8a, #111827)',
-                desc: '<b>Cinema Suburbano.</b> Scene inquietanti in periferia ("Twilight Zone"). Luci cinematografiche complesse, dettagli maniacali e un senso di solitudine sospesa.',
+                desc: "In Beneath the Roses, Crewdson costruisce fotografie come scene di un film. La luce assegna un peso diverso a luoghi e oggetti quotidiani. Fra due dettagli si intuisce una storia di cui vediamo un solo istante.",
                 stats: [75, 60, 10, 30, 100],
-                valCam: 'Large format camera, f/64',
+                valCam: 'Large format camera',
                 valLight: 'Cinematic artificial lighting (tungsten)',
                 valFilm: 'Cinematic Color Grade',
                 valFocus: 'f/16 (Tutto a Fuoco)',
-                signature: 'a single suspended cinematic frame lit like a film set: multiple tungsten sources, practical lamps glowing in windows, faint fog holding the beams; large-format sharpness across the whole depth of the scene; cold blue twilight against warm interior light; every detail of the suburban street deliberately staged',
-                negMJ: 'black and white, candid, handheld, blurry, simple lighting',
+                signature: "Light two existing areas of the scene at different intensities. Reveal a secondary detail that changes how the main subject reads. Choose a moment that leaves their relationship unresolved",
+                signatureIT: "Illumina due zone già presenti nella scena con intensità diverse. Rendi leggibile un dettaglio secondario che cambi il senso del soggetto principale. Scegli un istante in cui il rapporto fra i due resti aperto",
+                shortSignature: "Divide the light between the subject and a second detail that hints at an unresolved story",
+                shortSignatureIT: "Distribuisci la luce fra il soggetto e un secondo dettaglio che suggerisca una storia ancora aperta",
+                negMJ: "",
                 defaultSubject: 'Figura solitaria in un giardino suburbano',
                 defaultAction: 'Fissa una finestra illuminata al crepuscolo',
                 recAR: '16:9'
             },
             {
                 id: 'depardon', name: 'Raymond Depardon', living: true,
+                sourceLabel: "La France de Raymond Depardon · BnF (PDF)",
+                sourceUrl: "https://multimedia-ext.bnf.fr/pdf/Depardon.pdf",
+                previewNote: "Osserva il pavimento libero davanti alla sedia. La distanza permette di leggere insieme il gesto, le dimensioni della stanza e lo spazio occupato dalla rete.",
                 gradient: 'linear-gradient(to bottom right, #d1d5db, #fcd34d)',
-                desc: '<b>Il Tempo Sospeso.</b> La Francia rurale e i "tempi morti". Fotografia frontale, colori pastello desaturati, estetica della provincia e del silenzio.',
+                desc: "Per La France de Raymond Depardon, Depardon attraversa la Francia con una fotocamera di grande formato su treppiede. Sceglie un punto da cui guardare frontalmente un luogo e lascia spazio anche a ciò che di solito passa inosservato: un’insegna, un marciapiede, il tratto vuoto tra due edifici. La distanza da cui fotografa permette di leggere come quel luogo è abitato.",
                 stats: [40, 40, 30, 90, 10],
-                valCam: 'Leica M3 with 50mm lens',
+                valCam: 'Large format camera',
                 valLight: 'Soft, diffused natural light',
                 valFilm: 'Muted, desaturated tones',
                 valFocus: 'f/8 (Bilanciato)',
-                signature: 'a quiet frontal view held at a respectful distance, nothing happening; flat overcast light with gentle shadows; muted, chalky provincial colours; the stillness of a place waiting, ordinary and unhurried',
-                negMJ: 'high contrast, harsh shadows, dramatic lighting, vivid colors, action, movement, wide angle distortion',
+                signature: "Choose a frontal viewpoint far enough back to show where the scene takes place. Leave room around the subject and keep distances between elements legible. If the subject moves, include the space they are crossing",
+                signatureIT: "Scegli un punto di vista frontale, abbastanza distante da mostrare dove si svolge la scena. Lascia spazio attorno al soggetto e mantieni leggibili le distanze fra gli elementi. Se il soggetto si muove, inquadra anche il tratto di spazio che sta attraversando",
+                shortSignature: "Frame the subject frontally in their surroundings. Show enough space to read their position and direction of travel",
+                shortSignatureIT: "Inquadra frontalmente il soggetto nel suo ambiente. Lascia visibile abbastanza spazio per capire dove si trova e dove si dirige",
+                negMJ: "wide angle distortion",
                 defaultSubject: 'Una piazza di paese deserta in Francia',
                 defaultAction: 'Vuota, silenziosa, in attesa',
                 recAR: '3:2'
             },
             {
                 id: 'eggleston', name: 'William Eggleston', living: true,
+                sourceLabel: "Memphis · MoMA",
+                sourceUrl: "https://www.moma.org/collection/works/48029",
+                previewNote: "Il bordo del cesto attraversa quasi tutta la base dell’immagine. Confrontalo con le barche dietro il vetro: il punto di vista dà al vimini una scala inattesa.",
                 gradient: 'linear-gradient(to bottom right, #ef4444, #3b82f6)',
-                desc: '<b>Il Banale Sublime.</b> Il padre del colore americano. Toni saturi e vibranti (Dye Transfer), soggetti quotidiani banali resi monumentali attraverso prospettive insolite.',
+                desc: "In Memphis, Eggleston abbassa la macchina quasi a terra: fra le ruote di un triciclo si vede un’automobile dall’altra parte della strada. Un oggetto ordinario acquista una scala inattesa per il punto da cui lo si guarda.",
                 stats: [60, 100, 40, 95, 20],
                 valCam: 'Leica with 50mm or 35mm',
                 valLight: 'Golden Hour or harsh sunlight',
                 valFilm: 'Dye Transfer Print (Vivid Colors)',
                 valFocus: 'f/11 (Nitido)',
-                signature: 'saturated dye-transfer colour with reds and blues pushed to the edge of the print; an utterly banal American subject framed from an odd, slightly low or oblique angle that makes it monumental; hard afternoon sun; democratic attention to a thing nobody would photograph',
-                negMJ: 'black and white, muted, desaturated, studio, dramatic lighting',
+                signature: "Give an ordinary detail in the scene visual weight. Frame it so its scale can be read against something farther away. Look for a visual echo between the two planes",
+                signatureIT: "Dai peso al dettaglio più ordinario della scena. Componi il quadro in modo che la sua dimensione si legga in rapporto a qualcosa di più lontano. Cerca una corrispondenza visiva fra i due piani",
+                shortSignature: "Give an everyday detail prominence by setting its scale against the background",
+                shortSignatureIT: "Dai rilievo a un dettaglio quotidiano mettendo la sua scala in rapporto con lo sfondo",
+                negMJ: "",
                 defaultSubject: 'Un triciclo abbandonato in un vialetto',
                 defaultAction: 'Illuminato dal sole pomeridiano',
                 recAR: '3:2'
             },
             {
                 id: 'guler', name: 'Ara Güler', living: false,
+                sourceLabel: "Istanbul: Tales of a City · Instituto Moreira Salles",
+                sourceUrl: "https://ims.com.br/2026/11/19/ara-guler-istambul-cronicas-de-uma-cidade-textos-da-exposicao/",
+                previewNote: "Segui il percorso dagli attrezzi sul banco alle mani, poi alle barche oltre la soglia. Il luogo spiega a che cosa serve il gesto che stai guardando.",
                 gradient: 'linear-gradient(to bottom right, #111827, #6b7280)',
-                desc: '<b>L\'Occhio di Istanbul.</b> Fotografia in bianco e nero carica di "Hüzün" (malinconia). Silhouette potenti, fumo, nebbia e chiaroscuro profondo.',
+                desc: "Nelle fotografie di Istanbul di Ara Güler le persone danno la misura della città. Un gesto quotidiano e il luogo in cui si compie raccontano qualcosa l’uno dell’altro. Anche un dettaglio ai margini può dire a che cosa serve quello spazio.",
                 stats: [80, 0, 70, 95, 10],
                 valCam: 'Leica M3 with 35mm lens',
                 valLight: 'Natural dramatic light, deep shadows (chiaroscuro)',
                 valFilm: 'High contrast black and white film (Tri-X)',
                 valFocus: 'f/5.6 (Ambientale)',
-                signature: 'high-contrast black and white weighted with melancholy; figures reduced to silhouettes against mist, coal smoke and low winter sun; deep shadows swallowing half the frame; a mid-century harbour city, worn stone and old work clothes',
-                negMJ: 'color, colorized, bright cheerful colors, modern architecture, smartphones',
+                signature: "Show how the subject uses the space around them. Keep one detail of the setting legible that helps explain the gesture or activity described. In an empty scene, look for a trace of use on its surfaces",
+                signatureIT: "Mostra come il soggetto usa lo spazio in cui si trova. Lascia leggibile un dettaglio del luogo che aiuti a capire il gesto o l’attività descritta. Se la scena è vuota, cerca nelle superfici una traccia del loro uso",
+                shortSignature: "Connect the gesture to a detail that shows how the place is used",
+                shortSignatureIT: "Lega il gesto a un dettaglio del luogo che ne racconti l’uso quotidiano",
+                negMJ: "",
                 defaultSubject: 'Vecchi pescatori sul Bosforo',
                 defaultAction: 'Riparano le reti nella nebbia mattutina',
                 recAR: '3:2'
             },
             {
                 id: 'fanho', name: 'Fan Ho', living: false,
+                sourceLabel: "Approaching Shadow · M+",
+                sourceUrl: "https://www.mplus.org.hk/en/collection/objects/approaching-shadow-2015446/",
+                previewNote: "Segui la diagonale sulla parete fino alla schiena del pescatore. La figura occupa poco spazio, ma è proprio lì che luce e ombra si incontrano.",
                 gradient: 'linear-gradient(to bottom right, #000000, #fbbf24)',
-                desc: '<b>Il Teatro delle Ombre.</b> Il "Rembrandt dell\'Est". Luci e ombre drammatiche a Hong Kong. Composizioni geometriche rigorose, fumo e raggi di luce mistici.',
+                desc: "In Approaching Shadow (1954), la figura occupa una piccola parte dell’immagine. Una diagonale divide la superficie in due grandi campi. La tensione nasce dalla distanza fra la figura e il bordo dell’ombra.",
                 stats: [95, 0, 40, 70, 80],
                 valCam: 'Rolleiflex medium format',
-                valLight: 'Shafts of light (God rays), high contrast backlight',
+                valLight: 'High contrast \'chiaroscuro\'',
                 valFilm: 'High contrast B&W',
                 valFocus: 'f/8 (Geometrico)',
-                signature: 'a single hard shaft of light cutting diagonally through smoke or steam into a dark space; rigorous geometry of stairs, walls and cast shadows; one small figure placed where the light lands; deep black and white with luminous highlights',
-                negMJ: 'color, flat lighting, cloudy, messy composition',
+                signature: "Organise the composition into a few broad shapes. Find an existing boundary between light and shadow and frame it so its direction leads toward the subject. Show the distance between that edge and the point where the action takes place",
+                signatureIT: "Riduci la composizione a poche forme ampie. Cerca nella scena un confine tra luce e ombra e scegli da dove inquadrarlo perché la sua direzione conduca verso il soggetto. Lascia visibile la distanza tra quel margine e il punto in cui si svolge l’azione",
+                shortSignature: "Use the boundary between light and shadow as a compositional line. Relate its position to the subject",
+                shortSignatureIT: "Usa il confine tra luce e ombra come linea compositiva. Mettilo in relazione con il soggetto",
+                negMJ: "",
                 defaultSubject: 'Mercato di Hong Kong anni \'50',
                 defaultAction: 'Venditore solitario in un raggio di luce',
                 recAR: '1:1'
             },
             {
                 id: 'lange', name: 'Dorothea Lange', living: false,
+                sourceLabel: "White Angel Breadline · SFMOMA",
+                sourceUrl: "https://www.sfmoma.org/artwork/94.404/",
+                previewNote: "Lo sguardo abbassato, le mani sul nodo e il peso della rete sulle ginocchia raccontano insieme il lavoro del pescatore.",
                 gradient: 'linear-gradient(to bottom right, #4b5563, #9ca3af)',
-                desc: '<b>L\'Empatia Documentaria.</b> La Grande Depressione e la resilienza umana. Ritratti crudi, focus su mani e volti segnati, dignità nella povertà.',
+                desc: "In White Angel Bread Line, un uomo volta le spalle alla fila. Il cappello gli copre gli occhi; le mani raccolte sopra la ringhiera e la folla alle sue spalle raccontano insieme la sua attesa. Lange mostra quanto si può capire di una persona osservando come tiene il corpo e che posto occupa fra gli altri.",
                 stats: [60, 0, 50, 100, 10],
                 valCam: 'Graflex Super D large format',
                 valLight: 'Natural daylight, often harsh or open shade',
-                valFilm: 'Classic B&W film (1930s emulsion)',
+                valFilm: 'High contrast black and white',
                 valFocus: 'f/8 (Documentario)',
-                signature: 'a plain black-and-white documentary portrait made in daylight; weathered skin, working hands and mended 1930s clothing rendered in full detail; the subject holding the camera\'s gaze with unguarded dignity; nothing arranged, nothing softened',
-                negMJ: 'color, modern clothing, luxury, smiling, makeup, studio',
+                signature: "Build the frame around a gesture or posture that reveals the person’s situation. Include one detail from the surroundings that gives the gesture meaning. Follow the direction of gaze and body suggested by the action",
+                signatureIT: "Costruisci l’inquadratura attorno a un gesto o a una postura che renda comprensibile la situazione della persona. Lascia visibile un elemento del contesto che dia significato a quel gesto. Segui la direzione dello sguardo e del corpo suggerita dall’azione",
+                shortSignature: "Relate the person’s gesture to the detail in their surroundings that helps explain it",
+                shortSignatureIT: "Metti in relazione il gesto della persona con il dettaglio del contesto che permette di capirlo",
+                negMJ: "airbrushed skin",
                 defaultSubject: 'Madre migrante in un campo di lavoro',
                 defaultAction: 'Tiene in braccio un bambino, sguardo preoccupato',
                 recAR: '4:5'
             },
             {
                 id: 'leibovitz', name: 'Annie Leibovitz', living: true,
+                sourceLabel: "Pilgrimage · Smithsonian American Art Museum",
+                sourceUrl: "https://americanart.si.edu/exhibitions/leibovitz",
+                previewNote: "Dalle dita che stringono il nodo sposta lo sguardo a sinistra. La lampada illumina sul banco una navetta avvolta di filo, un indizio del mestiere del pescatore.",
                 gradient: 'linear-gradient(to bottom right, #1f2937, #4b5563)',
-                desc: '<b>La Narrazione Epica.</b> Ritratto editoriale narrativo. Luci pittoriche, set complessi, post-produzione che rende lo sfondo "crushed" (scuro e denso).',
+                desc: "Accanto ai ritratti editoriali costruiti con cura, Leibovitz ha fotografato per Pilgrimage stanze e oggetti legati alla vita di persone assenti. Il contesto può raccontare qualcosa del soggetto anche quando il volto rimane fuori campo.",
                 stats: [65, 50, 10, 50, 90],
                 valCam: 'Rolleiflex medium format',
                 valLight: 'Soft, diffused natural light',
                 valFilm: 'Cinematic Color Grade',
                 valFocus: 'f/4 (Sfondo Morbido)',
-                signature: 'an editorial portrait staged like a scene from a novel: an elaborate location, the subject in a deliberate theatrical pose; large soft key light modelling the face; rich painterly colour with the shadows crushed dark and dense; the background dimmed so the figure carries the frame',
-                negMJ: 'harsh lighting, candid, snapshot, high key, white background',
+                signature: "Organise the scene around an existing clue that reveals something about the subject. Direct the light so the subject reads first, followed by the detail that adds to its story",
+                signatureIT: "Organizza la scena attorno a un indizio già presente che racconti qualcosa del soggetto. Dirigi la luce in modo che si legga prima il soggetto e poi il dettaglio che ne precisa la storia",
+                shortSignature: "Connect subject and setting through one telling clue. Use light to guide the eye from one to the other",
+                shortSignatureIT: "Collega soggetto e ambiente attraverso un indizio preciso. Usa la luce per guidare la lettura dall’uno all’altro",
+                negMJ: "",
                 defaultSubject: 'Scrittore famoso alla scrivania vintage',
                 defaultAction: 'In posa drammatica in una grande libreria',
                 recAR: '4:5'
             },
             {
                 id: 'leiter', name: 'Saul Leiter', living: false,
+                sourceLabel: "Through Boards · Saul Leiter Foundation, raccolta Color",
+                sourceUrl: "https://www.saulleiterfoundation.org/color",
+                previewNote: "La rete sfocata occupa il primo piano. Cerca le mani del pescatore nella piccola apertura lasciata libera.",
                 gradient: 'linear-gradient(to bottom right, #ef4444, #e5e7eb, #3b82f6)',
-                desc: '<b>Astrazione Urbana.</b> Pioniere del colore poetico. Scatti attraverso vetri appannati, pioggia, riflessi e composizioni audaci che nascondono il soggetto.',
+                desc: "In Through Boards (1957), Saul Leiter guarda la scena attraverso un’apertura. Ciò che sta vicino all’obiettivo occupa una parte importante della fotografia. L’occhio cerca il soggetto nella porzione di immagine rimasta libera.",
                 stats: [30, 70, 60, 80, 80],
                 valCam: 'Telephoto lens (90mm or 135mm)',
-                valLight: 'Soft window light, rainy mood, reflections',
+                valLight: 'Soft, diffused natural light',
                 valFilm: 'Early Kodachrome (Muted/Warm)',
                 valFocus: 'f/4 (Compresso/Sfocato)',
-                signature: 'shot through a rain-streaked or fogged pane of glass, the subject half hidden behind a dark foreground shape; telephoto compression flattening the street into layers; muted warm early-Kodachrome colour with one saturated accent — a red umbrella, a green awning — floating in the mist',
-                negMJ: 'wide angle, clear view, sharp focus, digital, harsh contrast',
+                signature: "Let an element already present near the lens occupy part of the frame. Show the subject beyond that foreground, in the opening that remains. Keep enough of the gesture visible for the action to read",
+                signatureIT: "Scegli un elemento già presente vicino all’obiettivo e lascia che occupi parte dell’inquadratura. Mostra il soggetto oltre quel primo piano, nello spazio che rimane aperto. Conserva abbastanza del gesto descritto perché sia riconoscibile",
+                shortSignature: "Use the foreground to obscure part of the scene. Keep the gesture legible in the opening",
+                shortSignatureIT: "Usa il primo piano per coprire parte della scena. Lascia leggibile il gesto nell’apertura",
+                negMJ: "",
                 defaultSubject: 'Ombrello rosso visto attraverso un vetro appannato',
                 defaultAction: 'Cammina sotto la pioggia a New York',
                 recAR: '4:5'
             },
             {
                 id: 'lindbergh', name: 'Peter Lindbergh', living: false,
+                sourceLabel: "Il servizio delle camicie bianche del 1988 · Kunsthal",
+                sourceUrl: "https://www.kunsthal.nl/nl/biografie-peter-lindbergh/",
+                previewNote: "La luce laterale sfiora guancia, nocche e polsino. Il taglio stretto fa leggere la differenza tra le pieghe della pelle e le fibre della maglia.",
                 gradient: 'linear-gradient(to bottom right, #000000, #9ca3af)',
-                desc: '<b>La Verità Nuda.</b> Ritratti di moda senza trucco, autentici ed emotivi. Bianco e nero a grana grossa, luce naturale morbida, rifiuto del ritocco.',
+                desc: "Le camicie bianche del celebre servizio del 1988 sono una scelta di quella fotografia. Nei ritratti di Lindbergh l’attenzione va alle differenze individuali che un’immagine di moda troppo levigata rischia di cancellare.",
                 stats: [60, 0, 60, 90, 40],
                 valCam: '85mm portrait lens, f/1.8',
                 valLight: 'Soft, diffused natural light',
                 valFilm: 'Tri-X 400 B&W film',
                 valFocus: 'f/2.8 (Bokeh Leggero)',
-                signature: 'a bare, unretouched black-and-white fashion portrait: bare skin with visible pores, freckles and fine lines, hair loose and undone; soft grey daylight from a window or an overcast sky; coarse film grain; an open, unguarded expression and a plain white shirt',
-                negMJ: 'makeup, airbrushed, plastic skin, color, studio lighting, artificial',
+                signature: "Keep the subject’s individual irregularities visible. Model volume with gradual changes of light and retain differences in surface texture. If a person is present, let their expression follow from the described action",
+                signatureIT: "Lascia visibili le irregolarità proprie del soggetto. Modella i volumi con passaggi graduali di luce e conserva le differenze di superficie. Se c’è una persona, lascia che l’espressione nasca dall’azione descritta",
+                shortSignature: "Let the light reveal variations in texture and the subject’s distinctive marks",
+                shortSignatureIT: "Lascia che la luce riveli le differenze di superficie e i segni particolari del soggetto",
+                negMJ: "airbrushed surfaces",
                 defaultSubject: 'Supermodella senza trucco',
                 defaultAction: 'Ride naturalmente con i capelli al vento',
                 recAR: '4:5'
             },
             {
                 id: 'maier', name: 'Vivian Maier', living: false,
+                sourceLabel: "Fotografie di strada · Maloof Collection",
+                sourceUrl: "https://www.vivianmaier.com/gallery/street-1/",
+                previewNote: "Guarda i bordi del formato quadrato: gli stipiti incorniciano il gesto. Il punto di osservazione è quello di chi si affaccia sulla soglia.",
                 gradient: 'linear-gradient(to bottom right, #374151, #d1d5db)',
-                desc: '<b>Il Segreto Riflesso.</b> Street photography speculare. Autoritratti in vetrine e specchi, formato quadrato, osservazione silenziosa della vita urbana.',
+                desc: "Nelle fotografie di strada di Vivian Maier, New York e Chicago si scoprono dalla posizione di una persona fra le altre. Negli autoritratti Maier rivolge la stessa curiosità verso la propria presenza, usando anche superfici riflettenti. L’Atelier prende dalla fotografia di strada il punto di osservazione ravvicinato; l’autoritratto in vetrina è una scena specifica da esplorare.",
                 stats: [65, 0, 50, 90, 10],
                 valCam: 'Rolleiflex medium format',
                 valLight: 'Soft, diffused natural light',
                 valFilm: 'Tri-X 400 B&W film',
                 valFocus: 'f/8 (Bilanciato)',
-                signature: 'a square-format black-and-white street photograph seen from waist height, as through a twin-lens reflex held at the chest; the photographer\'s own reflection caught in a shop window or a mirror; soft mid-century daylight, 1950s coats and hats, quiet unobserved watching',
-                negMJ: 'color, modern technology, smartphones, digital',
+                signature: "Frame from nearby, where a passerby might stand. Work the edges of the frame: include just enough of the subject’s surroundings to show what caught the observer’s eye",
+                signatureIT: "Inquadra da vicino, da una posizione che potrebbe occupare un passante. Cura i bordi dell’immagine: lascia entrare quel tanto di ciò che sta accanto al soggetto che serve a capire che cosa ha attirato lo sguardo",
+                shortSignature: "Observe from nearby, where a passerby might stand. Use the edges of the frame to connect the subject with what is happening alongside them",
+                shortSignatureIT: "Osserva da vicino, dalla posizione di un passante. Usa i bordi dell’inquadratura per mettere il soggetto in relazione con ciò che gli accade accanto",
+                negMJ: "",
                 defaultSubject: 'Autoritratto riflesso in una vetrina',
                 defaultAction: 'Tiene la Rolleiflex all\'altezza della vita',
                 recAR: '1:1'
             },
             {
                 id: 'mccurry', name: 'Steve McCurry', living: true,
+                sourceLabel: "Portraits · Archivio di Steve McCurry",
+                sourceUrl: "https://www.stevemccurry.com/portraits",
+                previewNote: "Lo sguardo abbassato conduce dal volto alle dita. Il blu del berretto ritorna nell’acqua oltre il vetro e collega il ritratto al porto.",
                 gradient: 'linear-gradient(to bottom right, #dc2626, #d97706)',
-                desc: '<b>Il Colore dell\'Anima.</b> Ritratti con contatto visivo ipnotico. Colori saturi e caldi (stile Kodachrome), luce morbida ma direzionale, focus sugli occhi.',
+                desc: "McCurry descrive la ricerca del momento in cui una persona abbassa la guardia. Nel ritratto il punto d’interesse può essere uno sguardo diretto oppure un gesto che rivela dove si concentra l’attenzione.",
                 stats: [60, 95, 20, 80, 30],
                 valCam: '85mm portrait lens, f/1.8',
                 valLight: 'Soft, diffused natural light',
                 valFilm: 'Kodachrome 64 film',
                 valFocus: 'f/1.8 (Sfondo Sfocato)',
-                signature: 'a close colour portrait built around direct, unblinking eye contact, the irises rendered with piercing clarity; warm saturated Kodachrome reds and ochres; soft directional daylight modelling the face; a richly textured but softly blurred background',
-                negMJ: 'black and white, desaturated, harsh shadows, wide angle distortion',
+                signature: "Give the eye a precise point on the subject to settle on. If a person is present, follow the direction of their attention. Echo a tone from the subject in the surroundings and keep the setting recognisable",
+                signatureIT: "Scegli un punto preciso del soggetto su cui far fermare lo sguardo. Se è presente una persona, segui la direzione della sua attenzione. Riprendi un tono del soggetto nell’ambiente e lascia riconoscibile il luogo",
+                shortSignature: "Establish a point of attention on the subject and echo one of its tones in the background",
+                shortSignatureIT: "Fissa il punto d’attenzione sul soggetto e riprendine un tono nello sfondo",
+                negMJ: "",
                 defaultSubject: 'Anziano con turbante colorato',
                 defaultAction: 'Guarda direttamente in camera con occhi intensi',
                 recAR: '4:5'
             },
             {
                 id: 'newton', name: 'Helmut Newton', living: false,
+                sourceLabel: "Sie Kommen – Dressed · Museum of Fine Arts, Houston",
+                sourceUrl: "https://emuseum.mfah.org/objects/69341/sie-kommen--dressed",
+                previewNote: "L’ombra del berretto si stacca netta sulla parete. Più in basso, le gambe della sedia e gli stivali segnano con precisione i punti di appoggio della figura.",
                 gradient: 'linear-gradient(to bottom right, #000000, #ffffff)',
-                desc: '<b>Moda High Voltage.</b> Donne statuarie e dominanti. Ambientazioni fredde o lussuose, uso aggressivo del flash diretto che crea ombre nette.',
+                desc: "In Sie kommen le figure avanzano verso l’obiettivo. La forza dell’immagine si può leggere nei contorni, nell’appoggio a terra e nello spazio fra una figura e l’altra. Sono decisioni di inquadratura che si possono esplorare anche cambiando abito o ambiente.",
                 stats: [90, 0, 50, 60, 90],
                 valCam: 'Hasselblad 500C',
                 valLight: 'Harsh, direct flash lighting',
                 valFilm: 'High contrast black and white',
                 valFocus: 'f/8 (Nitido)',
-                signature: 'hard direct on-camera flash carving a sharp black shadow onto the wall behind; a statuesque figure standing tall and commanding, chin level, expression cool; glossy high-contrast black and white; a cold luxury setting — hotel corridor, empty pool, marble lobby — at night',
-                negMJ: 'soft lighting, romantic, blurred background, weak pose, smiling',
+                signature: "Give the subject a distinct outline against the background. Include its point of support and use the space in front of or around the form to give it presence",
+                signatureIT: "Dai al profilo del soggetto un contorno netto contro lo sfondo. Inquadra il suo punto di appoggio e usa lo spazio libero davanti o attorno alla forma per farne percepire la presenza",
+                shortSignature: "Define the outline, the point of support and the space the subject occupies in the frame",
+                shortSignatureIT: "Definisci il contorno, il punto d’appoggio e lo spazio che il soggetto occupa nel quadro",
+                negMJ: "",
                 defaultSubject: 'Donna alta in smoking (Le Smoking)',
                 defaultAction: 'In piedi in un corridoio d\'hotel di notte',
                 recAR: '4:5'
             },
             {
                 id: 'salgado', name: 'Sebastião Salgado', living: false,
+                sourceLabel: "Genesis · International Center of Photography",
+                sourceUrl: "https://www.icp.org/exhibitions/sebastiao-salgado-genesis",
+                previewNote: "Parti dalle grandi maglie della rete al bordo inferiore. Le pieghe si fanno più fitte verso le mani: la stessa trama dà la misura della distanza.",
                 gradient: 'linear-gradient(to bottom right, #000000, #525252)',
-                desc: '<b>La Genesi Umana.</b> Documentario epico. Nobilitazione del lavoro e della natura attraverso un bianco e nero materico, metallico e grandioso.',
+                desc: "In Workers Salgado fotografa il lavoro; in Genesis segue anche animali, paesaggi e ambienti marini. Fra queste serie cambia il soggetto. Rimane utile osservare come una forma vicina dia la misura di uno spazio molto più vasto.",
                 stats: [85, 0, 80, 85, 20],
                 valCam: 'Wide angle lens 24mm',
                 valLight: 'High contrast \'chiaroscuro\'',
                 valFilm: 'Tri-X 400 B&W film',
                 valFocus: 'f/11 (Profondo)',
-                signature: 'monumental black and white with a metallic, mineral surface: skin, mud, dust and sweat rendered as texture; hard raking light against deep shadow; a wide lens taking in a mass of working bodies at epic scale, the labour ennobled rather than pitied',
-                negMJ: 'color, flat lighting, smooth skin, clean clothes, studio',
+                signature: "Show the texture of the nearest subject. Follow a shape or rhythm that recurs farther back, allowing one detail to reveal the scale of the whole scene",
+                signatureIT: "Rendi leggibile la materia del soggetto più vicino. Segui una forma o un ritmo che si ripete verso il fondo, così che dal dettaglio si possa risalire alla scala dell’intera scena",
+                shortSignature: "Connect foreground texture to a rhythm of distant shapes to convey the scale of the space",
+                shortSignatureIT: "Collega la trama del primo piano al ritmo delle forme più lontane per dare la misura dello spazio",
+                negMJ: "",
                 defaultSubject: 'Minatori coperti di fango',
                 defaultAction: 'Scalano una scala in una miniera a cielo aperto',
                 recAR: '3:2'
@@ -1358,8 +1471,6 @@
             document.getElementById('ar-note').textContent = eng.arNote;
 
             // Il toggle --no ha senso solo su Midjourney
-            const wrap = document.getElementById('negative-toggle-wrap');
-            wrap.style.display = eng.flags ? 'flex' : 'none';
             if (!eng.flags) document.getElementById('merge-negative').checked = false;
 
             renderRatios();
@@ -1378,22 +1489,12 @@
 
         function updateAttrNote() {
             const el = document.getElementById('attr-note');
-            const living = selectedMaster && selectedMaster.living;
-            if (selectedAttribution === 'tech') {
-                el.className = 'note mt-3';
-                el.textContent = "Solo i parametri tecnici. Nessun rischio di rifiuto, ma perdi la personalità dell'autore.";
-            } else if (selectedAttribution === 'grammar') {
-                el.className = 'note mt-3';
-                el.textContent = "Il nome resta fuori, ma il DNA del maestro viene scritto per esteso. È l'opzione più controllabile: se il risultato non convince, sai quale parametro toccare.";
-            } else {
-                if (living && selectedEngine === 'chatgpt') {
-                    el.className = 'text-[10px] text-amber-400 mt-3 leading-relaxed';
-                    el.textContent = "⚠ " + selectedMaster.name + " è vivente: ChatGPT rifiuta per policy i riferimenti allo stile di artisti viventi. Su Gemini e Midjourney di norma passa.";
-                } else {
-                    el.className = 'note mt-3';
-                    el.textContent = "Il nome del maestro entra nel prompt. Efficace, ma delega tutto al modello: hai meno controllo fine.";
-                }
-            }
+            const notes = {
+                tech: 'Il prompt usa la scena e i parametri tecnici che hai scelto.',
+                grammar: 'Alla scena e ai parametri si aggiungono le indicazioni visive della scheda, senza citare il nome.',
+                name: 'Il prompt include sia il nome del maestro sia le indicazioni visive della scheda.'
+            };
+            el.textContent = notes[selectedAttribution];
         }
 
         function renderRatios() {
@@ -1802,8 +1903,7 @@
         }
 
         function resetBuilder() {
-            document.getElementById('input-subject').value = '';
-            document.getElementById('input-action').value = '';
+            sceneEdited = false;
             document.getElementById('input-text').value = '';
             document.getElementById('ref-url-sref').value = '';
             document.getElementById('ref-url-oref').value = '';
@@ -1818,6 +1918,18 @@
         /* ============================================================
            ARCHIVIO
            ============================================================ */
+        function loadMasterScene(master) {
+            document.getElementById('input-subject').value = master.defaultSubject;
+            document.getElementById('input-action').value = master.defaultAction;
+        }
+
+        function restoreMasterScene() {
+            if (!selectedMaster) return;
+            sceneEdited = false;
+            loadMasterScene(selectedMaster);
+            buildPrompt();
+        }
+
         function initPhotographerList() {
             const list = document.getElementById('photographer-list');
             photographers.forEach(p => {
@@ -1846,18 +1958,30 @@
             document.getElementById('master-name').innerText = m.name;
             document.getElementById('master-status').innerText = m.living ? 'Autore vivente' : 'Autore storico';
             document.getElementById('master-desc').innerHTML = m.desc;
+            const source = document.getElementById('master-source');
+            source.textContent = 'Fonte: ' + m.sourceLabel;
+            source.href = m.sourceUrl;
+            const preview = document.getElementById('master-preview');
+            const previewImage = document.getElementById('master-preview-image');
+            preview.hidden = !m.previewNote;
+            if (m.previewNote) {
+                previewImage.src = 'esempi-atelier/' + m.id + '.jpg';
+                previewImage.alt = 'Un pescatore ripara una rete davanti alla finestra del porto. ' + m.previewNote;
+                document.getElementById('master-preview-note').textContent = m.previewNote;
+            } else {
+                previewImage.removeAttribute('src');
+            }
             document.getElementById('spec-cam').innerText = m.valCam;
             document.getElementById('spec-film').innerText = m.valFilm;
             document.getElementById('spec-light').innerText = m.valLight;
             document.getElementById('spec-focus').innerText = m.valFocus;
-            document.getElementById('spec-signature').innerText = m.signature;
+            document.getElementById('spec-signature').innerText = m.signatureIT ? m.signatureIT + '.' : m.signature;
 
             if (!fromRig) {
                 setSelectValue('select-camera', m.valCam);
                 setSelectValue('select-light', m.valLight);
                 setSelectValue('select-film', m.valFilm);
-                document.getElementById('input-subject').value = m.defaultSubject;
-                document.getElementById('input-action').value = m.defaultAction;
+                if (!sceneEdited) loadMasterScene(m);
                 if (engines[selectedEngine].ratios.includes(m.recAR)) setRatio(m.recAR);
             }
 
@@ -2030,7 +2154,10 @@
              'ref-url-sref','ref-url-oref'].forEach(id => {
                 const el = document.getElementById(id);
                 if (!el) return;
-                el.addEventListener('input', () => buildPrompt());
+                el.addEventListener('input', () => {
+                    if (id === 'input-subject' || id === 'input-action') sceneEdited = true;
+                    buildPrompt();
+                });
                 el.addEventListener('change', () => buildPrompt());
             });
         }
@@ -2065,11 +2192,56 @@
         }
 
         function buildPrompt() {
+            document.getElementById('negative-toggle-wrap').style.display =
+                engines[selectedEngine].flags && selectedMaster?.negMJ ? 'flex' : 'none';
             const it = (val('select-lang') || 'en') === 'it';
             document.getElementById('prompt-output').value = composePrompt(selectedEngine);
             updateOutputHint(it);
             highlightActiveRig();
             if (isCompareOpen()) renderCompare();
+        }
+
+        function profileSettings(it, compact) {
+            const isAdams = selectedMaster.id === 'adams';
+            const camera = val('select-camera');
+            const embeddedStop = camera.match(/, (f\/\d+(?:\.\d+)?)$/);
+            const aperture = val('select-aperture') || (embeddedStop ? embeddedStop[1] : '');
+            let cam = camera.replace(/, f\/\d+(?:\.\d+)?$/, '');
+            if (it && cam === 'Large format camera') cam = 'fotocamera di grande formato';
+
+            const stock = val('select-film');
+            const group = document.getElementById('select-film').selectedOptions[0]?.parentElement.label;
+            const defaultBW = stock ? group !== 'Colore' : selectedMaster.stats[1] === 0;
+            const bw = selectedTone === 'bw' || (selectedTone === 'default' && defaultBW);
+            const compatibleStock = stock && (bw ? group === 'Bianco e Nero' : group === 'Colore');
+            let film = bw ? (it ? 'bianco e nero' : 'black and white')
+                          : (it ? 'fotografia a colori' : 'colour photography');
+            if (compatibleStock && (!isAdams || stock !== selectedMaster.valFilm)) {
+                film += ', ' + (it ? document.getElementById('select-film').selectedOptions[0].textContent : stock);
+            } else if (bw && isAdams) {
+                film += it ? ', resa da stampa alla gelatina d’argento' : ', silver-gelatin print rendering';
+            }
+
+            let signature = it ? selectedMaster.signatureIT : selectedMaster.signature;
+            if (compact && !isAdams) signature = it ? selectedMaster.shortSignatureIT : selectedMaster.shortSignature;
+            if (compact && isAdams) signature = it ? 'Fai emergere il dettaglio principale per differenza di luminosità. Conserva la trama nel punto in cui vuoi guidare lo sguardo'
+                                        : 'Make the main detail stand out through a difference in brightness. Preserve texture where you want the eye to settle';
+            if (isAdams && ['f/1.4', 'f/1.8', 'f/2.8'].includes(aperture)) {
+                signature += it ? '. Isola il piano di fuoco e lascia sfumare lo sfondo'
+                                : '. Isolate the plane of focus and let the background soften';
+            } else if (isAdams && aperture === 'f/64') {
+                signature += it ? '. Mantieni nitidi i diversi piani della scena'
+                                : '. Keep detail sharp across the planes of the scene';
+            }
+
+            if (selectedMaster.id === 'maier' && camera === selectedMaster.valCam && !val('select-framing')) {
+                signature += it ? '. Con la Rolleiflex, osserva la scena dall’altezza della vita'
+                                : '. With the Rolleiflex, view the scene from waist height';
+            }
+
+            const light = it ? document.getElementById('select-light').selectedOptions[0]?.textContent
+                             : val('select-light');
+            return { cam, aperture, light, film, signature };
         }
 
         /* Il prompt dipende solo dai parametri e dal motore, mai dallo stato
@@ -2087,22 +2259,32 @@
             const action   = val('input-action');
             const framing  = val('select-framing');
             const overlay  = val('input-text');
-            const cam      = val('select-camera');
-            const aperture = val('select-aperture');
-            const light    = val('select-light');
+            const profile = selectedMaster?.signatureIT ? profileSettings(it, eng.style === 'prose-compact') : null;
+            const cam      = profile?.cam ?? val('select-camera');
+            const aperture = profile?.aperture ?? val('select-aperture');
+            const light    = profile?.light ?? val('select-light');
             const srefUrl  = val('ref-url-sref');
             const orefUrl  = val('ref-url-oref');
 
-            let film = val('select-film');
-            if (selectedTone === 'bw')    film = 'black and white, monochrome' + (film ? ', ' + film.replace(/colou?r/gi, '').replace(/,\s*,/g, ',') : '');
-            if (selectedTone === 'color') film = 'colour photography' + (film ? ', ' + film.replace(/black and white/gi, '').replace(/,\s*,/g, ',') : '');
-            film = film.replace(/\s*,\s*$/, '').trim();
+            let film = profile?.film ?? val('select-film');
+            if (!profile) {
+                if (selectedTone === 'bw')    film = 'black and white, monochrome' + (film ? ', ' + film.replace(/colou?r/gi, '').replace(/,\s*,/g, ',') : '');
+                if (selectedTone === 'color') film = 'colour photography' + (film ? ', ' + film.replace(/black and white/gi, '').replace(/,\s*,/g, ',') : '');
+                film = film.replace(/\s*,\s*$/, '').trim();
+            }
 
             // --- Strato "maestro" ---
             let masterLayer = '';
             if (selectedMaster) {
-                if (selectedAttribution === 'grammar') masterLayer = selectedMaster.signature;
-                else if (selectedAttribution === 'name') masterLayer = 'in the photographic style of ' + selectedMaster.name + '; ' + selectedMaster.signature;
+                const signature = profile?.signature ?? selectedMaster.signature;
+                if (selectedAttribution === 'grammar') masterLayer = signature;
+                else if (selectedAttribution === 'name') {
+                    const cinema = selectedMaster.id === 'anderson';
+                    const attribution = cinema
+                        ? (it ? 'con una composizione cinematografica ispirata a ' : 'with cinematic composition inspired by ')
+                        : (it ? 'nello stile fotografico di ' : 'in the photographic style of ');
+                    masterLayer = attribution + selectedMaster.name + '; ' + signature;
+                }
             }
 
             let p = '';
@@ -2113,7 +2295,8 @@
                 parts.push(subject);
                 if (action) parts.push(action);
                 if (framing) parts.push(framing);
-                if (overlay) parts.push('the text "' + overlay + '" clearly legible');
+                if (overlay && profile && it) parts.push('testo leggibile: "' + overlay + '"');
+                else if (overlay) parts.push('the text "' + overlay + '" clearly legible');
                 if (cam) parts.push(cam);
                 if (aperture) parts.push(aperture);
                 if (light) parts.push(light);
@@ -2125,7 +2308,7 @@
                 p += ' --ar ' + ar;
                 if (srefUrl) p += ' --sref ' + srefUrl;
                 if (orefUrl) p += ' --oref ' + orefUrl;
-                if (document.getElementById('merge-negative').checked && selectedMaster) {
+                if (document.getElementById('merge-negative').checked && selectedMaster?.negMJ) {
                     p += ' --no ' + selectedMaster.negMJ;
                 }
 
@@ -2139,7 +2322,8 @@
 
                 // Frase 1: soggetto e azione
                 let s1 = (it ? 'Una fotografia di ' : 'A photograph of ') + lower(subject);
-                if (action) s1 += (it ? ', ' : ', ') + lower(action);
+                if (action && profile) s1 += (it ? '. Azione o contesto: ' : '. Action or setting: ') + action;
+                else if (action) s1 += ', ' + lower(action);
                 S.push(s1 + '.');
 
                 // Frase 2: inquadratura e ottica
@@ -2159,7 +2343,7 @@
                 // finali quando il prompt si allunga, quindi meglio pochi tratti
                 // tenuti che molti dichiarati e ignorati.
                 if (masterLayer) {
-                    const sig = compact ? masterLayer.split(';').slice(0, 2).join(';').trim() : masterLayer;
+                    const sig = compact && !profile ? masterLayer.split(';').slice(0, 2).join(';').trim() : masterLayer;
                     S.push(cap(sig) + '.');
                 }
 
@@ -2245,6 +2429,7 @@
                             "Pellicola: " + (m ? m.valFilm : '-') + "\n" +
                             "Firma visiva: " + (m ? m.signature : '-');
                 const res = await callAI(sys, usr);
+                sceneEdited = true;
                 document.getElementById('input-subject').value = res.split('\n')[0].replace(/^["'\-\s]+|["'\s]+$/g, '');
                 buildPrompt();
             } catch (e) { reportError(e); }
